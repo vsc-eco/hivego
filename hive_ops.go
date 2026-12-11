@@ -40,6 +40,25 @@ func (o TransferFromSavings) OpName() string {
 	return "transfer_from_savings"
 }
 
+// Price is a Hive price: two assets, as "<amount> <SYMBOL>" strings. It
+// serializes as base then quote, matching hived's price struct.
+type Price struct {
+	Base  string `json:"base"`
+	Quote string `json:"quote"`
+}
+
+// FeedPublishOperation is a witness's price feed publication (op id 7). The
+// exchange rate is HBD per HIVE, so base is the HBD side and quote the HIVE
+// side: 0.028 HBD / 1.000 HIVE. It requires the publisher's ACTIVE authority.
+type FeedPublishOperation struct {
+	Publisher    string `json:"publisher"`
+	ExchangeRate Price  `json:"exchange_rate"`
+}
+
+func (o FeedPublishOperation) OpName() string {
+	return "feed_publish"
+}
+
 type TransferToSavings struct {
 	Amount string `json:"amount"`
 	From   string `json:"from"`
