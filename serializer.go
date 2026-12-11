@@ -258,6 +258,24 @@ func (o ClaimRewardOperation) SerializeOp() ([]byte, error) {
 	return claimBuf.Bytes(), nil
 }
 
+func (o FeedPublishOperation) SerializeOp() ([]byte, error) {
+	var buf bytes.Buffer
+	if err := writeOpId(o.OpName(), &buf); err != nil {
+		return nil, err
+	}
+	appendVString(o.Publisher, &buf)
+	// Both legs must serialize, and a malformed one must not yield a
+	// half-written op with a nil error (same reasoning as review2 #46 below).
+	if err := appendVAsset(o.ExchangeRate.Base, &buf); err != nil {
+		return nil, fmt.Errorf("feed_publish exchange_rate.base: %w", err)
+	}
+	if err := appendVAsset(o.ExchangeRate.Quote, &buf); err != nil {
+		return nil, fmt.Errorf("feed_publish exchange_rate.quote: %w", err)
+	}
+
+	return buf.Bytes(), nil
+}
+
 func (o TransferOperation) SerializeOp() ([]byte, error) {
 	var transferBuf bytes.Buffer
 	if err := writeOpId(o.OpName(), &transferBuf); err != nil {
